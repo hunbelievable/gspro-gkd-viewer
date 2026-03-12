@@ -3,6 +3,7 @@ import type { GKDCourse } from './types/gkd';
 import { DropZone } from './components/DropZone';
 import { CourseHeader } from './components/CourseHeader';
 import { CourseMap } from './components/CourseMap';
+import { HoleList } from './components/HoleList';
 import { HoleDetail } from './components/HoleDetail';
 import './App.css';
 
@@ -45,13 +46,19 @@ export default function App() {
       <CourseHeader course={course} filename={filename} onReset={handleReset} />
 
       <div className="app__body">
+        <HoleList
+          course={course}
+          selectedHole={selectedHole}
+          onSelectHole={handleSelectHole}
+        />
+
         <div className="app__map">
           <CourseMap
             course={course}
             onSelectHole={handleSelectHole}
             selectedHole={selectedHole}
           />
-          <p className="map-hint">Click a hole to inspect it</p>
+          <p className="map-hint">Click a hole on the map or list to inspect it</p>
         </div>
 
         {selectedHole !== null && (
