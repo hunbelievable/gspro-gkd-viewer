@@ -83,6 +83,17 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
   display: flex;
   flex-direction: column;
 }
+.app__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #1e2e1e;
+  background: #0d170d;
+}
+.app__shot-bar {
+  padding: 0 20px;
+  flex-shrink: 0;
+}
 .app__body {
   display: flex;
   flex: 1;
@@ -117,8 +128,7 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
   justify-content: space-between;
   gap: 16px;
   padding: 16px 20px;
-  border-bottom: 1px solid #1e2e1e;
-  background: #0d170d;
+  flex: 1;
 }
 .course-header__name {
   font-size: 1.4rem;
@@ -364,4 +374,250 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
   height: 10px;
   border-radius: 50%;
   flex-shrink: 0;
+}
+
+/* ── Shots toggle button variant ─────────────── */
+.ctrl-btn--shots { border-color: #a78bfa; color: #a78bfa; }
+.ctrl-btn--shots.ctrl-btn--on { background: #1e1a2e; border-color: #a78bfa; color: #c4b5fd; }
+
+/* ── Shot load button ─────────────────────────── */
+.shot-load-btn {
+  background: transparent;
+  border: 1px solid #374151;
+  color: #9ca3af;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.shot-load-btn:hover { border-color: #a78bfa; color: #c4b5fd; }
+
+/* ── Shot badge (data loaded) ─────────────────── */
+.shot-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e1a2e;
+  border: 1px solid #4c1d95;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  color: #c4b5fd;
+  white-space: nowrap;
+}
+.shot-badge__player { font-weight: 600; color: #e9d5ff; }
+.shot-badge__sep    { color: #6b21a8; }
+.shot-badge__tee    { color: #a78bfa; }
+.shot-badge__count  { color: #7c3aed; }
+.shot-badge__clear  {
+  background: transparent;
+  border: none;
+  color: #6b21a8;
+  font-size: 0.75rem;
+  padding: 0 2px;
+  margin-left: 2px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.shot-badge__clear:hover { color: #ef4444; }
+
+/* ── Shot modal overlay ───────────────────────── */
+.shot-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 24px;
+}
+.shot-modal {
+  background: #0d170d;
+  border: 1px solid #374151;
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.shot-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.shot-modal__header h3 { font-size: 1.1rem; color: #86efac; }
+.shot-modal__close {
+  background: transparent;
+  border: 1px solid #374151;
+  color: #9ca3af;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+}
+.shot-modal__close:hover { border-color: #ef4444; color: #ef4444; }
+.shot-modal__hint {
+  font-size: 0.8rem;
+  color: #6b7280;
+  line-height: 1.5;
+}
+.shot-modal__hint strong { color: #9ca3af; }
+.shot-modal__fields {
+  display: flex;
+  gap: 8px;
+}
+.shot-modal__input,
+.shot-modal__select {
+  flex: 1;
+  background: #111a11;
+  border: 1px solid #374151;
+  color: #e5e7eb;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  transition: border-color 0.15s;
+}
+.shot-modal__input:focus,
+.shot-modal__select:focus {
+  outline: none;
+  border-color: #22c55e;
+}
+.shot-modal__select option { background: #111a11; }
+.shot-modal__textarea {
+  width: 100%;
+  background: #111a11;
+  border: 1px solid #374151;
+  color: #e5e7eb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font: 0.8rem/1.5 monospace;
+  resize: vertical;
+  min-height: 120px;
+  transition: border-color 0.15s;
+}
+.shot-modal__textarea:focus { outline: none; border-color: #22c55e; }
+.shot-modal__error {
+  color: #f87171;
+  font-size: 0.8rem;
+}
+.shot-modal__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.shot-modal__cancel {
+  background: transparent;
+  border: 1px solid #374151;
+  color: #9ca3af;
+  border-radius: 6px;
+  padding: 7px 16px;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+.shot-modal__cancel:hover { border-color: #6b7280; color: #e5e7eb; }
+.shot-modal__submit {
+  background: #22c55e;
+  border: none;
+  color: #000;
+  border-radius: 6px;
+  padding: 7px 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.shot-modal__submit:hover:not(:disabled) { background: #16a34a; }
+.shot-modal__submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── HoleList scored variant ──────────────────── */
+.hole-list--scored { width: 195px; }
+.hole-list--scored .hole-list__header,
+.hole-list--scored .hole-list__row {
+  grid-template-columns: 24px 26px 26px 1fr 32px;
+}
+.hole-list--scored .hole-list__total-row {
+  grid-template-columns: 24px 26px 26px 1fr 32px;
+}
+.hole-list__score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Score colours */
+.score--eagle  { color: #fbbf24; }
+.score--birdie { color: #60a5fa; }
+.score--par    { color: #6b7280; }
+.score--bogey  { color: #fb923c; }
+.score--double { color: #f87171; }
+.score--none   { color: #4b5563; }
+
+/* ── Shot stats table ─────────────────────────── */
+.shot-table {
+  border: 1px solid #1e2e1e;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.78rem;
+}
+.shot-table__head {
+  display: grid;
+  grid-template-columns: 28px 52px 1fr 1fr;
+  padding: 6px 10px;
+  background: #111a11;
+  color: #4b5563;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  gap: 4px;
+}
+.shot-table__row {
+  display: grid;
+  grid-template-columns: 28px 52px 1fr 1fr;
+  padding: 5px 10px;
+  gap: 4px;
+  border-top: 1px solid #1a2a1a;
+  align-items: center;
+}
+.shot-table__row--putt {
+  opacity: 0.5;
+  font-style: italic;
+}
+.shot-table__n {
+  font-weight: 700;
+  color: #9ca3af;
+  font-size: 0.8rem;
+}
+.shot-table__zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--zone-color, #9ca3af);
+}
+.shot-table__zone::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--zone-color, #9ca3af);
+  flex-shrink: 0;
+}
+.shot-table__travel {
+  color: #9ca3af;
+  font-variant-numeric: tabular-nums;
+}
+.shot-table__remain {
+  color: #e5e7eb;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
 }

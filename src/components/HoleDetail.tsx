@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react';
-import type { GKDCourse, TeeType } from '../types/gkd';
+import type { GKDCourse, TeeType, Vec3 } from '../types/gkd';
 import { TEE_COLORS, STANDARD_TEES } from '../types/gkd';
+import type { RoundData } from '../types/shots';
+import { ZONE_COLORS, ZONE_LABELS } from '../types/shots';
 import {
   getBoundingBox, makeAdaptiveTransform, polygonPoints, polylinePoints,
 } from '../utils/parser';
-import type { Vec3 } from '../types/gkd';
+import { getShotPositions } from '../utils/shotParser';
 
 interface Props {
   course: GKDCourse;
   holeNumber: number;
   onClose: () => void;
+  roundData?: RoundData | null;
 }
 
 const DETAIL_W = 600;
@@ -21,11 +24,12 @@ const PIN_COLORS: Record<string, string> = {
   Sunday:   '#f43f5e',
 };
 
-export function HoleDetail({ course, holeNumber, onClose }: Props) {
+export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
   const hole = course.Holes.find(h => h.HoleNumber === holeNumber)!;
   const [activeTees, setActiveTees] = useState<Set<TeeType>>(new Set(['Blue', 'Red']));
-  const [showPins, setShowPins] = useState(true);
+  const [showPins, setShowPins]         = useState(true);
   const [showAimPoints, setShowAimPoints] = useState(true);
+  const [showShots, setShowShots]       = useState(true);
 
   const toggleTee = (tee: TeeType) => {
     setActiveTees(prev => {
@@ -35,6 +39,9 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
     });
   };
 
+  const holeShots = roundData?.holes.find(h => h.hole === holeNumber) ?? null;
+
+  // Bounding box includes shot positions so nothing clips
   const { transform, svgHeight } = useMemo(() => {
     const pts: Vec3[] = [];
     hole.Tees.forEach(t => { if (t.Position) pts.push(t.Position); });
@@ -67,8 +74,38 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
     .map(tt => ({ type: tt, pos: hole.Tees.find(t => t.TeeType === tt)?.Position ?? null }))
     .filter(t => t.pos !== null) as { type: TeeType; pos: Vec3 }[];
 
-  // Draw shot line from furthest active tee → aim points → green
   const furthestTee = activeTeePositions[0]?.pos ?? null;
+
+  // Shot overlay data
+  const shotPositions = useMemo(() => {
+    if (!holeShots || !roundData) return [];
+    return getShotPositions(holeShots, hole, roundData.teeType);
+  }, [holeShots, hole, roundData]);
+
+  // Tee position for the shot trail start
+  const shotTee = roundData
+    ? (hole.Tees.find(t => t.TeeType === roundData.teeType)?.Position ??
+       hole.Tees.find(t => t.TeeType === 'Blue')?.Position ??
+       hole.Tees.find(t => t.TeeType === 'White')?.Position)
+    : null;
+
+  // Trail: tee → each non-putt landing (in order)
+  const trailPoints: [number, number][] = useMemo(() => {
+    if (!showShots || !shotTee || shotPositions.length === 0) return [];
+    const pts: [number, number][] = [transform(shotTee)];
+    shotPositions.forEach(sp => {
+      if (sp && !sp.shot.isPutt) {
+        pts.push(transform({ x: sp.x, y: 0, z: sp.z } as Vec3));
+      }
+    });
+    return pts;
+  }, [showShots, shotTee, shotPositions, transform]);
+
+  // Last non-putt landing for the putt line
+  const lastLanding = useMemo(() => {
+    const nonPutts = shotPositions.filter(sp => sp && !sp.shot.isPutt);
+    return nonPutts[nonPutts.length - 1] ?? null;
+  }, [shotPositions]);
 
   return (
     <div className="hole-detail">
@@ -77,12 +114,13 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
           <h2>Hole {hole.HoleNumber}</h2>
           <span className="hole-detail__meta">
             Par {hole.Par} · Index {hole.Index}
+            {holeShots ? ` · ${holeShots.score} strokes` : ''}
           </span>
         </div>
         <button className="hole-detail__close" onClick={onClose}>✕</button>
       </div>
 
-      {/* Tee distance table */}
+      {/* Tee distance chips */}
       <div className="tee-table">
         {STANDARD_TEES.map(tt => {
           const tee = hole.Tees.find(t => t.TeeType === tt);
@@ -118,6 +156,14 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
         >
           Pins
         </button>
+        {holeShots && (
+          <button
+            className={`ctrl-btn ${showShots ? 'ctrl-btn--on ctrl-btn--shots' : ''}`}
+            onClick={() => setShowShots(v => !v)}
+          >
+            Shots
+          </button>
+        )}
       </div>
 
       {/* SVG hole map */}
@@ -140,7 +186,7 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
           />
         ))}
 
-        {/* Shot line */}
+        {/* Hole centerline (dashed) */}
         {furthestTee && greenCenter && (() => {
           const pts: [number, number][] = [
             transform(furthestTee),
@@ -155,10 +201,53 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
               stroke="#fbbf24"
               strokeWidth={1.5}
               strokeDasharray="6,4"
-              opacity={0.6}
+              opacity={0.35}
             />
           );
         })()}
+
+        {/* ── Shot trail ── */}
+        {showShots && trailPoints.length >= 2 && (
+          <polyline
+            points={polylinePoints(trailPoints)}
+            fill="none"
+            stroke="#fff"
+            strokeWidth={2}
+            strokeOpacity={0.7}
+            strokeLinejoin="round"
+          />
+        )}
+
+        {/* Putt line: last landing → pin */}
+        {showShots && lastLanding && greenCenter && (() => {
+          const [lx, ly] = transform({ x: lastLanding.x, y: 0, z: lastLanding.z } as Vec3);
+          const [gx, gy] = transform(greenCenter);
+          return (
+            <line
+              x1={lx} y1={ly} x2={gx} y2={gy}
+              stroke="#a78bfa"
+              strokeWidth={1.5}
+              strokeDasharray="3,3"
+              strokeOpacity={0.7}
+            />
+          );
+        })()}
+
+        {/* Shot landing dots */}
+        {showShots && shotPositions.map((sp, i) => {
+          if (!sp || sp.shot.isPutt) return null;
+          const [sx, sy] = transform({ x: sp.x, y: 0, z: sp.z } as Vec3);
+          const color = ZONE_COLORS[sp.shot.zone];
+          return (
+            <g key={i}>
+              <circle cx={sx} cy={sy} r={11} fill={color} stroke="#fff" strokeWidth={1.5} opacity={0.95} />
+              <text x={sx} y={sy} textAnchor="middle" dominantBaseline="middle"
+                fill="#000" fontSize={9} fontWeight="bold">
+                {sp.shot.n}
+              </text>
+            </g>
+          );
+        })}
 
         {/* Aim points */}
         {showAimPoints && aim1 && (() => {
@@ -182,12 +271,10 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
           );
         })()}
 
-        {/* Green center */}
+        {/* Green */}
         {greenCenter && (() => {
           const [gx, gy] = transform(greenCenter);
-          return (
-            <circle cx={gx} cy={gy} r={14} fill="#22c55e" stroke="#86efac" strokeWidth={2} opacity={0.9} />
-          );
+          return <circle cx={gx} cy={gy} r={14} fill="#22c55e" stroke="#86efac" strokeWidth={2} opacity={0.9} />;
         })()}
 
         {/* Pins */}
@@ -228,6 +315,36 @@ export function HoleDetail({ course, holeNumber, onClose }: Props) {
           </span>
         ))}
       </div>
+
+      {/* Shot stats table */}
+      {holeShots && showShots && (
+        <div className="shot-table">
+          <div className="shot-table__head">
+            <span>#</span><span>Zone</span><span>Travel</span><span>To Hole</span>
+          </div>
+          {holeShots.shots.map(shot => (
+            <div key={shot.n} className={`shot-table__row ${shot.isPutt ? 'shot-table__row--putt' : ''}`}>
+              <span className="shot-table__n">{shot.n}</span>
+              <span
+                className="shot-table__zone"
+                style={{ '--zone-color': ZONE_COLORS[shot.zone] } as React.CSSProperties}
+              >
+                {ZONE_LABELS[shot.zone]}
+              </span>
+              <span className="shot-table__travel">
+                {shot.isPutt ? '—' : `${shot.travelYds}y`}
+              </span>
+              <span className="shot-table__remain">
+                {shot.isPutt
+                  ? 'holed'
+                  : shot.remainFt !== undefined
+                    ? `${shot.remainFt}ft`
+                    : `${Math.round(shot.remainYds)}y`}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
