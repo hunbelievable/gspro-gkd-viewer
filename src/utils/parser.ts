@@ -61,24 +61,42 @@ export function makeTransform(
 
 /**
  * Like makeTransform but computes an SVG height that fits the hole's
- * aspect ratio within a max height, avoiding large dead zones.
+ * aspect ratio. Optionally pass teePos + greenPos so the hole is
+ * auto-rotated to run left-to-right (tee on left, green on right).
  */
 export function makeAdaptiveTransform(
   bbox: BoundingBox,
   svgWidth: number,
   padding = 60,
+  teePos?: Vec3 | null,
+  greenPos?: Vec3 | null,
 ): { transform: (p: Vec3) => [number, number]; svgHeight: number } {
+  // Rotate when hole runs more along Z than X (portrait → landscape)
+  const rotated = bbox.height > bbox.width;
+
+  const effectiveW = rotated ? bbox.height : bbox.width;  // long axis
+  const effectiveH = rotated ? bbox.width  : bbox.height; // short axis
+
   const innerW = svgWidth - padding * 2;
-  const scale = innerW / bbox.width;
-  const innerH = bbox.height * scale;
-  const svgHeight = Math.round(innerH + padding * 2);
+  const scale  = innerW / effectiveW;
+  const svgHeight = Math.round(effectiveH * scale + padding * 2);
+
+  // Flip so tee is on the left (smaller screen-x)
+  let flipH = false;
+  if (teePos && greenPos) {
+    const teeH  = rotated ? teePos.z  : teePos.x;
+    const greenH = rotated ? greenPos.z : greenPos.x;
+    if (teeH > greenH) flipH = true;
+  }
 
   return {
     svgHeight,
-    transform: (p: Vec3): [number, number] => [
-      padding + (p.x - bbox.minX) * scale,
-      padding + (p.z - bbox.minZ) * scale,
-    ],
+    transform: (p: Vec3): [number, number] => {
+      const hRaw = rotated ? (p.z - bbox.minZ) : (p.x - bbox.minX);
+      const vRaw = rotated ? (p.x - bbox.minX) : (p.z - bbox.minZ);
+      const h = flipH ? effectiveW - hRaw : hRaw;
+      return [padding + h * scale, padding + vRaw * scale];
+    },
   };
 }
 

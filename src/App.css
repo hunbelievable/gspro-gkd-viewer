@@ -99,26 +99,41 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
   flex: 1;
   gap: 0;
   overflow: hidden;
+  min-height: 0;
+}
+.app__detail {
+  flex: 1;
+  min-width: 0;
+  border-right: 1px solid #1e2e1e;
+  overflow-y: auto;
+  background: #0d170d;
+}
+.app__detail-placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #374151;
+  font-size: 0.9rem;
 }
 .app__map {
-  flex: 1;
-  padding: 16px 16px 8px;
+  width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border-left: 1px solid #1e2e1e;
+}
+.app__map-overview {
+  padding: 16px 16px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 0;
 }
 .map-hint {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #4b5563;
   margin-top: 6px;
-}
-.app__detail {
-  width: 420px;
-  flex-shrink: 0;
-  border-left: 1px solid #1e2e1e;
-  overflow-y: auto;
-  background: #0d170d;
 }
 
 /* ── Course Header ────────────────────────────── */
@@ -161,7 +176,7 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
 
 /* ── Hole List ────────────────────────────────── */
 .hole-list {
-  width: 160px;
+  width: 272px;
   flex-shrink: 0;
   border-right: 1px solid #1e2e1e;
   background: #0d170d;
@@ -171,34 +186,40 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
 }
 .hole-list__header {
   display: grid;
-  grid-template-columns: 28px 28px 28px 1fr;
+  grid-template-columns: 36px 34px 34px 1fr;
   gap: 0;
-  padding: 8px 10px 6px;
+  padding: 10px 14px 8px;
   border-bottom: 1px solid #1e2e1e;
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: #4b5563;
   position: sticky;
   top: 0;
   background: #0d170d;
   z-index: 1;
 }
+.hole-list__header span:nth-child(4),
+.hole-list__header span:nth-child(5) {
+  text-align: right;
+  padding-right: 4px;
+}
 .hole-list__row {
   display: grid;
-  grid-template-columns: 28px 28px 28px 1fr;
+  grid-template-columns: 36px 34px 34px 1fr;
   align-items: center;
   gap: 0;
-  padding: 5px 10px;
+  padding: 9px 14px;
   background: transparent;
   border: none;
   color: #9ca3af;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
   text-align: left;
-  border-left: 2px solid transparent;
+  border-left: 3px solid transparent;
+  width: 100%;
 }
 .hole-list__row:hover {
   background: #111a11;
@@ -211,12 +232,12 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
 }
 .hole-list__num {
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 1rem;
   color: inherit;
 }
 .hole-list__hcp {
   color: #6b7280;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 .hole-list__row--active .hole-list__hcp {
   color: #4ade80;
@@ -224,41 +245,58 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
 .hole-list__yds {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  font-size: 0.78rem;
+  font-size: 0.88rem;
+  padding-right: 4px;
 }
 
 /* Par badges */
 .par-badge {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  line-height: 18px;
-  text-align: center;
+  line-height: 1;
 }
 .par-badge--3 { background: #1e3a5f; color: #93c5fd; }
 .par-badge--4 { background: #1a2e1a; color: #86efac; }
 .par-badge--5 { background: #3b1f1f; color: #fca5a5; }
 
-.hole-list__totals {
+/* Front/back 9 divider */
+.hole-list__divider {
   border-top: 1px solid #1e2e1e;
+  padding: 5px 14px 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #374151;
+  background: #0a130a;
+}
+
+.hole-list__totals {
+  border-top: 1px solid #243824;
   margin-top: auto;
   padding: 2px 0;
+  background: #0a130a;
 }
 .hole-list__total-row {
   display: grid;
-  grid-template-columns: 28px 28px 28px 1fr;
-  padding: 5px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  grid-template-columns: 36px 34px 34px 1fr;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: #6b7280;
+  letter-spacing: 0.03em;
 }
 .hole-list__total-row span:last-child {
   text-align: right;
   color: #9ca3af;
   font-variant-numeric: tabular-nums;
+  padding-right: 4px;
 }
 
 /* ── Course Map SVG ───────────────────────────── */
@@ -354,7 +392,57 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
 }
 
 /* ── Hole map SVG ─────────────────────────────── */
-.hole-map { display: block; border-radius: 8px; }
+.hole-map-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.hole-map-wrap--zoomed {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  cursor: zoom-out;
+}
+.hole-map-zoom-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid #374151;
+  color: #9ca3af;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.hole-map-zoom-btn:hover { border-color: #22c55e; color: #86efac; }
+.hole-map-wrap--zoomed .hole-map-zoom-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+.hole-map {
+  display: block;
+  border-radius: 8px;
+  max-height: 44vh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+}
+.hole-map-wrap--zoomed .hole-map {
+  max-height: 88vh;
+  max-width: 88vw;
+  border-radius: 12px;
+  cursor: default;
+}
 
 /* ── Pin legend ───────────────────────────────── */
 .pin-legend {
@@ -379,6 +467,29 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
 /* ── Shots toggle button variant ─────────────── */
 .ctrl-btn--shots { border-color: #a78bfa; color: #a78bfa; }
 .ctrl-btn--shots.ctrl-btn--on { background: #1e1a2e; border-color: #a78bfa; color: #c4b5fd; }
+
+/* ── Shot panel (right column) ───────────────── */
+.shot-panel {
+  border-bottom: 1px solid #1e2e1e;
+  padding: 12px 14px 0;
+}
+.shot-panel__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.shot-panel__hole {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #4b5563;
+}
+.shot-panel__score {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 
 /* ── Shot load button ─────────────────────────── */
 .shot-load-btn {
@@ -535,18 +646,18 @@ code { font-family: monospace; background: #1e2e1e; padding: 1px 5px; border-rad
 .shot-modal__submit:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ── HoleList scored variant ──────────────────── */
-.hole-list--scored { width: 195px; }
+.hole-list--scored { width: 320px; }
 .hole-list--scored .hole-list__header,
 .hole-list--scored .hole-list__row {
-  grid-template-columns: 24px 26px 26px 1fr 32px;
+  grid-template-columns: 36px 34px 34px 1fr 40px;
 }
 .hole-list--scored .hole-list__total-row {
-  grid-template-columns: 24px 26px 26px 1fr 32px;
+  grid-template-columns: 36px 34px 34px 1fr 40px;
 }
 .hole-list__score {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 

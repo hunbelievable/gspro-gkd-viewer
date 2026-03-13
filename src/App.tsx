@@ -7,6 +7,7 @@ import { CourseMap } from './components/CourseMap';
 import { HoleList } from './components/HoleList';
 import { HoleDetail } from './components/HoleDetail';
 import { ShotLoader } from './components/ShotLoader';
+import { ShotTable } from './components/ShotTable';
 import './App.css';
 
 export default function App() {
@@ -67,26 +68,36 @@ export default function App() {
           roundData={roundData}
         />
 
-        <div className="app__map">
-          <CourseMap
-            course={course}
-            onSelectHole={handleSelectHole}
-            selectedHole={selectedHole}
-            roundData={roundData}
-          />
-          <p className="map-hint">Click a hole to inspect it</p>
-        </div>
-
-        {selectedHole !== null && (
-          <div className="app__detail">
+        <div className="app__detail">
+          {selectedHole !== null ? (
             <HoleDetail
               course={course}
               holeNumber={selectedHole}
               onClose={() => setSelectedHole(null)}
               roundData={roundData}
             />
+          ) : (
+            <div className="app__detail-placeholder">
+              <span>Select a hole to inspect it</span>
+            </div>
+          )}
+        </div>
+
+        <div className="app__map">
+          {selectedHole !== null && roundData && (() => {
+            const holeShots = roundData.holes.find(h => h.hole === selectedHole);
+            return holeShots ? <ShotTable holeShots={holeShots} /> : null;
+          })()}
+          <div className="app__map-overview">
+            <CourseMap
+              course={course}
+              onSelectHole={handleSelectHole}
+              selectedHole={selectedHole}
+              roundData={roundData}
+            />
+            <p className="map-hint">Course overview</p>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

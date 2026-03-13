@@ -12,6 +12,8 @@ interface Props {
 export function HoleList({ course, selectedHole, onSelectHole, roundData }: Props) {
   const hasRound = !!roundData;
 
+  const hasFrontBack = course.Holes.length > 9;
+
   return (
     <nav className={`hole-list${hasRound ? ' hole-list--scored' : ''}`}>
       <div className="hole-list__header">
@@ -21,32 +23,40 @@ export function HoleList({ course, selectedHole, onSelectHole, roundData }: Prop
         <span>Yds</span>
         {hasRound && <span title="Score vs par">Scr</span>}
       </div>
+      {hasFrontBack && (
+        <div className="hole-list__divider">Front 9</div>
+      )}
 
-      {course.Holes.map(hole => {
+      {course.Holes.map((hole, idx) => {
         const blueTee     = hole.Tees.find(t => t.TeeType === 'Blue' && t.Position);
         const fallbackTee = hole.Tees.find(t => t.Position && !['AimPoint1','AimPoint2','GreenCenterPoint'].includes(t.TeeType));
         const yds         = Math.round((blueTee ?? fallbackTee)?.Distance ?? 0);
         const isSelected  = selectedHole === hole.HoleNumber;
         const holeShots   = roundData?.holes.find(h => h.hole === hole.HoleNumber);
+        const showBackNine = idx === 9 && course.Holes.length > 9;
 
         return (
-          <button
-            key={hole.HoleNumber}
-            className={`hole-list__row ${isSelected ? 'hole-list__row--active' : ''}`}
-            onClick={() => onSelectHole(hole.HoleNumber)}
-          >
-            <span className="hole-list__num">{hole.HoleNumber}</span>
-            <span className="hole-list__par">
-              <span className={`par-badge par-badge--${hole.Par}`}>{hole.Par}</span>
-            </span>
-            <span className="hole-list__hcp">{hole.Index}</span>
-            <span className="hole-list__yds">{yds > 0 ? yds : '—'}</span>
-            {hasRound && (
-              <span className={`hole-list__score score--${holeShots ? scoreClass(holeShots.score, hole.Par) : 'none'}`}>
-                {holeShots ? scoreToPar(holeShots.score, hole.Par) : '—'}
-              </span>
+          <div key={hole.HoleNumber}>
+            {showBackNine && (
+              <div className="hole-list__divider">Back 9</div>
             )}
-          </button>
+            <button
+              className={`hole-list__row ${isSelected ? 'hole-list__row--active' : ''}`}
+              onClick={() => onSelectHole(hole.HoleNumber)}
+            >
+              <span className="hole-list__num">{hole.HoleNumber}</span>
+              <span className="hole-list__par">
+                <span className={`par-badge par-badge--${hole.Par}`}>{hole.Par}</span>
+              </span>
+              <span className="hole-list__hcp">{hole.Index}</span>
+              <span className="hole-list__yds">{yds > 0 ? yds : '—'}</span>
+              {hasRound && (
+                <span className={`hole-list__score score--${holeShots ? scoreClass(holeShots.score, hole.Par) : 'none'}`}>
+                  {holeShots ? scoreToPar(holeShots.score, hole.Par) : '—'}
+                </span>
+              )}
+            </button>
+          </div>
         );
       })}
 

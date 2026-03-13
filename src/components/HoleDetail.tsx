@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import type { GKDCourse, TeeType, Vec3 } from '../types/gkd';
 import { TEE_COLORS, STANDARD_TEES } from '../types/gkd';
 import type { RoundData } from '../types/shots';
@@ -30,6 +30,15 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
   const [showPins, setShowPins]         = useState(true);
   const [showAimPoints, setShowAimPoints] = useState(true);
   const [showShots, setShowShots]       = useState(true);
+  const [zoomed, setZoomed]             = useState(false);
+
+  // Close zoom on Escape
+  useEffect(() => {
+    if (!zoomed) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoomed(false); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [zoomed]);
 
   const toggleTee = (tee: TeeType) => {
     setActiveTees(prev => {
@@ -41,13 +50,17 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
 
   const holeShots = roundData?.holes.find(h => h.hole === holeNumber) ?? null;
 
-  // Bounding box includes shot positions so nothing clips
+  // Bounding box — auto-rotate so hole runs left-to-right
   const { transform, svgHeight } = useMemo(() => {
     const pts: Vec3[] = [];
     hole.Tees.forEach(t => { if (t.Position) pts.push(t.Position); });
     hole.Pins.forEach(p => pts.push(p.Position));
     const bbox = getBoundingBox(pts);
-    return makeAdaptiveTransform(bbox, DETAIL_W, 60);
+    const tee = hole.Tees.find(
+      t => t.Position && !['AimPoint1', 'AimPoint2', 'GreenCenterPoint'].includes(t.TeeType)
+    )?.Position ?? null;
+    const green = hole.Tees.find(t => t.TeeType === 'GreenCenterPoint')?.Position ?? null;
+    return makeAdaptiveTransform(bbox, DETAIL_W, 60, tee, green);
   }, [hole]);
 
   // Nearby hazards
@@ -167,10 +180,21 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
       </div>
 
       {/* SVG hole map */}
+      <div
+        className={`hole-map-wrap${zoomed ? ' hole-map-wrap--zoomed' : ''}`}
+        onClick={zoomed ? () => setZoomed(false) : undefined}
+      >
+        <button
+          className="hole-map-zoom-btn"
+          onClick={e => { e.stopPropagation(); setZoomed(v => !v); }}
+          title={zoomed ? 'Close (Esc)' : 'Zoom in'}
+        >
+          {zoomed ? '✕' : '⤢'}
+        </button>
       <svg
         viewBox={`0 0 ${DETAIL_W} ${svgHeight}`}
         className="hole-map"
-        style={{ width: '100%', height: 'auto' }}
+        style={{ display: 'block' }}
       >
         <rect width={DETAIL_W} height={svgHeight} fill="#1a2e1a" rx={8} />
 
@@ -305,6 +329,7 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
           );
         })}
       </svg>
+      </div>
 
       {/* Pin legend */}
       <div className="pin-legend">
@@ -316,35 +341,6 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
         ))}
       </div>
 
-      {/* Shot stats table */}
-      {holeShots && showShots && (
-        <div className="shot-table">
-          <div className="shot-table__head">
-            <span>#</span><span>Zone</span><span>Travel</span><span>To Hole</span>
-          </div>
-          {holeShots.shots.map(shot => (
-            <div key={shot.n} className={`shot-table__row ${shot.isPutt ? 'shot-table__row--putt' : ''}`}>
-              <span className="shot-table__n">{shot.n}</span>
-              <span
-                className="shot-table__zone"
-                style={{ '--zone-color': ZONE_COLORS[shot.zone] } as React.CSSProperties}
-              >
-                {ZONE_LABELS[shot.zone]}
-              </span>
-              <span className="shot-table__travel">
-                {shot.isPutt ? '—' : `${shot.travelYds}y`}
-              </span>
-              <span className="shot-table__remain">
-                {shot.isPutt
-                  ? 'holed'
-                  : shot.remainFt !== undefined
-                    ? `${shot.remainFt}ft`
-                    : `${Math.round(shot.remainYds)}y`}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
