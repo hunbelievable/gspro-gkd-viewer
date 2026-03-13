@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import type { GKDCourse, TeeType, Vec3 } from '../types/gkd';
 import { TEE_COLORS, STANDARD_TEES } from '../types/gkd';
 import type { RoundData } from '../types/shots';
-import { ZONE_COLORS, ZONE_LABELS } from '../types/shots';
+import { ZONE_COLORS } from '../types/shots';
 import {
   getBoundingBox, makeAdaptiveTransform, polygonPoints, polylinePoints,
 } from '../utils/parser';
