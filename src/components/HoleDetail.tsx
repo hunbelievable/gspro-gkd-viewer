@@ -2,7 +2,8 @@ import { useMemo, useState, useEffect } from 'react';
 import type { GKDCourse, TeeType, Vec3 } from '../types/gkd';
 import { TEE_COLORS, STANDARD_TEES } from '../types/gkd';
 import type { RoundData } from '../types/shots';
-import { ZONE_COLORS } from '../types/shots';
+import { ZONE_COLORS, ZONE_LABELS } from '../types/shots';
+import type { ShotPosition } from '../utils/shotParser';
 import {
   getBoundingBox, makeAdaptiveTransform, polygonPoints, polylinePoints,
 } from '../utils/parser';
@@ -31,6 +32,7 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
   const [showAimPoints, setShowAimPoints] = useState(true);
   const [showShots, setShowShots]       = useState(true);
   const [zoomed, setZoomed]             = useState(false);
+  const [tooltip, setTooltip] = useState<{ sp: ShotPosition; sx: number; sy: number } | null>(null);
 
   // Close zoom on Escape
   useEffect(() => {
@@ -263,7 +265,10 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
           const [sx, sy] = transform({ x: sp.x, y: 0, z: sp.z } as Vec3);
           const color = ZONE_COLORS[sp.shot.zone];
           return (
-            <g key={i}>
+            <g key={i} style={{ cursor: 'pointer' }}
+              onMouseEnter={() => setTooltip({ sp, sx, sy })}
+              onMouseLeave={() => setTooltip(null)}
+            >
               <circle cx={sx} cy={sy} r={11} fill={color} stroke="#fff" strokeWidth={1.5} opacity={0.95} />
               <text x={sx} y={sy} textAnchor="middle" dominantBaseline="middle"
                 fill="#000" fontSize={9} fontWeight="bold">
@@ -328,6 +333,39 @@ export function HoleDetail({ course, holeNumber, onClose, roundData }: Props) {
             </g>
           );
         })}
+
+        {/* Shot tooltip */}
+        {tooltip && (() => {
+          const { sp, sx, sy } = tooltip;
+          const { shot } = sp;
+          const remainStr = shot.remainFt != null
+            ? `${Math.round(shot.remainFt)}ft`
+            : `${Math.round(shot.remainYds)}y`;
+          const lines = [
+            ZONE_LABELS[shot.zone],
+            `Travel: ${Math.round(shot.travelYds)}y`,
+            `To hole: ${remainStr}`,
+          ];
+          const tw = 110, th = 54, pad = 6;
+          // Flip above/below based on proximity to top
+          const flipY = sy < th + 20;
+          const tx = Math.min(Math.max(sx - tw / 2, 4), DETAIL_W - tw - 4);
+          const ty = flipY ? sy + 18 : sy - th - 18;
+          return (
+            <g pointerEvents="none">
+              <rect x={tx} y={ty} width={tw} height={th} rx={5}
+                fill="#111827" stroke={ZONE_COLORS[shot.zone]} strokeWidth={1.5} opacity={0.95} />
+              {lines.map((line, i) => (
+                <text key={i} x={tx + pad} y={ty + pad + 13 + i * 14}
+                  fill={i === 0 ? ZONE_COLORS[shot.zone] : '#e5e7eb'}
+                  fontSize={i === 0 ? 11 : 10}
+                  fontWeight={i === 0 ? 'bold' : 'normal'}>
+                  {line}
+                </text>
+              ))}
+            </g>
+          );
+        })()}
       </svg>
       </div>
 
