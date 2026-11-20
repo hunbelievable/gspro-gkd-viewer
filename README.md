@@ -71,3 +71,14 @@ export default defineConfig([
   },
 ])
 ```
+
+## Licence
+
+Copyright (C) 2026 hunbelievable.
+
+Code: [GNU AGPL-3.0-or-later](LICENSE). Writing and measurements (this README and `docs/`): [CC BY-SA 4.0](LICENSE-DOCS).
+Use it, change it, share it. Anything built from it must be released under the same terms, with its source,
+including a modified copy that is run as a hosted service.
+
+GSPro, Uneekor and SGT are trademarks of their respective owners. This project is
+independent and not affiliated with or endorsed by any of them.
