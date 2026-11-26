@@ -1,76 +1,43 @@
-# React + TypeScript + Vite
+# gspro-gkd-viewer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A browser viewer for GSPro course files (`.GKD`). Drop in a course file to see its layout, and
+optionally lay a round's shots over it. React, TypeScript and Vite; the file is read in the browser
+and nothing is uploaded.
 
-Currently, two official plugins are available:
+## What it shows
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- A course overview with the out-of-bounds boundary and hazards.
+- A hole list, and per hole: par, index, tee distances, pins by day, aim points and nearby hazards.
+- Shots: choose **Load Shot Data**, then paste the text of the **Shot Data** tab from an SGT portal
+  scorecard and pick the tee. Positions are approximate: each shot is placed on the straight line
+  from tee to green by its remaining distance (left and right are not shown), and putts at the green.
 
-## React Compiler
+## Run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Needs Node.js (the Docker build uses Node 22).
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+npm install
+npm run dev        # development server; the address is printed
+npm run build      # type check and build into dist/
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Or serve the built app from a container:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+./build.sh
+docker run -p 8080:80 gkd-viewer:latest     # then open http://localhost:8080
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/components/` | course map, hole list and detail, file drop, shot loader and table |
+| `src/utils/parser.ts` | reads a `.GKD` and maps course coordinates to the drawing |
+| `src/utils/shotParser.ts` | reads pasted SGT shot data and places the shots |
+| `src/types/` | the course and shot data shapes |
 
 ## Licence
 
